@@ -1,0 +1,36 @@
+name: CI and deploy
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - run: pip install playwright==1.49.1 && playwright install --with-deps chromium
+      - run: |
+          npm run preview -- --host 127.0.0.1 &
+          sleep 5
+          python scripts/smoke.py
+      - run: docker build -t portfolio:ci .
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+    environment: production
+    concurrency: { group: production, cancel-in-progress: false }
+    env:
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -p portfolio up -d --build --wait
+      - run: curl --fail --silent --show-error http://127.0.0.1:8099/ > /dev/null

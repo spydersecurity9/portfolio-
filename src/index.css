@@ -1,0 +1,6 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+:root{--bg:#0b1020;--card:#131a2e;--ink:#eef1fa;--mute:#9da8c3;--line:#27314d;--accent:#8fa8ff}
+:root.light{--bg:#f7f8fc;--card:#fff;--ink:#121a30;--mute:#505c7a;--line:#dde2ef;--accent:#3550c8}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{@apply bg-bg text-ink antialiased;}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
